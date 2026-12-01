@@ -8,29 +8,35 @@ export type Cell = { id: number; label: string; image_url: string | null };
 export type ReelHandle = { spin: (decoys: Cell[], target: Cell, ms: number) => Promise<void>; show: (c: Cell) => void };
 
 
-/** One-line label: 46px, shrunk only when a long label would not fit (never wraps, never touches the rings). */
+const FONT = 60;   // reel word size (px)
+
+/** One-line label: FONT px, shrunk only when a long label would not fit (never wraps, never touches the rings). */
 function Label({ text, className }: { text: string; className: string }) {
+  const { stretch } = useGeo();
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(46);
+  const [size, setSize] = useState(FONT);
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => { document.fonts?.ready.then(() => setFontsReady(true)); }, []);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !el.parentElement) return;
     const ps = getComputedStyle(el.parentElement);
-    const room = el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+    // the machine is stretched sideways and the words drawn back at their own width, so they have `stretch` times more room
+    const room = (el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)) * stretch;
     const cur = parseFloat(getComputedStyle(el).fontSize);
-    const natural = (el.scrollWidth / cur) * 46;          // width the label would have at 46px
-    setSize(natural > room ? Math.max(24, Math.floor((46 * room) / natural)) : 46);
-  }, [text, fontsReady]);
+    const natural = (el.scrollWidth / cur) * FONT;          // width the label would have at FONT px
+    setSize(natural > room ? Math.max(24, Math.floor((FONT * room) / natural)) : FONT);
+  }, [text, fontsReady, stretch]);
   return <div ref={ref} className={className} style={{ fontSize: size }}>{text}</div>;
 }
 
-function BoxCell({ kind, cell, h }: { kind: "word" | "scene" | "animal"; cell: Cell; h: number }) {
+/** `mid`: px from the box's centre to the reel's vertical centre. An item with no image puts its text there. */
+function BoxCell({ kind, cell, h, mid }: { kind: "word" | "scene" | "animal"; cell: Cell; h: number; mid: number }) {
+  const centred = cell.image_url ? undefined : { transform: `translateY(${mid}px)` };
   if (kind === "word") {
     return (
       <div className="hcell" style={{ height: h }}>
-        <div className="wblock">
+        <div className="wblock" style={centred}>
           <Divider />
           <Label text={cell.label} className="word" />
           <Divider flip />
@@ -42,6 +48,17 @@ function BoxCell({ kind, cell, h }: { kind: "word" | "scene" | "animal"; cell: C
     return (
       <div className="hcell" style={{ height: h }}>
         {cell.image_url && /* eslint-disable-next-line @next/next/no-img-element */ <img className="scene" src={cell.image_url} alt="" draggable={false} />}
+      </div>
+    );
+  }
+  if (!cell.image_url) {
+    return (
+      <div className="hcell" style={{ height: h }}>
+        <div className="wblock" style={centred}>
+          <Divider />
+          <Label text={cell.label} className="name" />
+          <Divider flip />
+        </div>
       </div>
     );
   }
@@ -73,7 +90,7 @@ const travel = (e: number, ms: number) => {
 };
 
 export const Reel = forwardRef<ReelHandle, { reel: 1 | 2 | 3; initial: Cell | null; reduced: boolean; pool?: Cell[] }>(function Reel({ reel, initial, reduced, pool = [] }, ref) {
-  const { BOXES, WINDOWS, K } = useGeo();
+  const { BOXES, WINDOWS, K, FACE_DX } = useGeo();
   const boxes = BOXES[reel];
   const WIN = WINDOWS[reel];   // art px: the visible window runs between the top and bottom ornaments
   const [cells, setCells] = useState<Cell[]>([]);
@@ -184,15 +201,19 @@ export const Reel = forwardRef<ReelHandle, { reel: 1 | 2 | 3; initial: Cell | nu
 
   return (
     <>
-      {boxes.map((b, i) => (
-        <div key={b.key} className={`hole hole-${b.key}`} ref={(el) => { holes.current[i] = el; }} style={{ left: b.left, top: WIN[b.key][0] * K, width: b.width, height: (WIN[b.key][1] - WIN[b.key][0]) * K }}>
+      {boxes.map((b, i) => {
+        // reel centre (midway between the ornaments) minus this box's centre, both in window px
+        const mid = ((WIN[b.key][1] - WIN[b.key][0]) * K) / 2 - (b.top - WIN[b.key][0] * K + b.height / 2);
+        return (
+        <div key={b.key} className={`hole hole-${b.key}`} ref={(el) => { holes.current[i] = el; }} style={{ left: b.left + FACE_DX[reel], top: WIN[b.key][0] * K, width: b.width, height: (WIN[b.key][1] - WIN[b.key][0]) * K }}>
           {cells.map((c, j) => (
             <div key={j} className="cyl" style={{ height: b.height }}>
-              <BoxCell kind={b.key} cell={c} h={b.height} />
+              <BoxCell kind={b.key} cell={c} h={b.height} mid={mid} />
             </div>
           ))}
         </div>
-      ))}
+        );
+      })}
     </>
   );
 });

@@ -37,16 +37,19 @@ body { color: #2a1a08; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 
 /* lettering: one plain style, one case (uppercase), one size for every word */
-.word, .name { font-family: var(--font-word), system-ui, sans-serif; font-weight: 600; color: var(--red); text-transform: uppercase; letter-spacing: .04em; text-align: center; white-space: nowrap; }
-.wblock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 28px; }
-.word { font-size: 46px; line-height: 1.15; }
+.word, .name { font-family: var(--font-word), system-ui, sans-serif; font-weight: 600; color: var(--red); text-transform: uppercase; letter-spacing: 0; text-align: center; white-space: nowrap; width: max-content; }
+/* the machine is stretched sideways (--sx); words, dividers and pictures are drawn back at their own shape */
+.word, .name, .divider, .scene, .aimg { transform: scaleX(calc(1 / var(--sx, 1))); }
+.divider.flip { transform: scaleX(calc(1 / var(--sx, 1))) scaleY(-1); }
+.wblock { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 12px; }
+.word { font-size: 60px; line-height: 1.15; }
 .divider { width: 220px; height: auto; flex: none; filter: drop-shadow(0 1px 1px rgba(90, 50, 0, .35)); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .acell { display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 29.4px; }   /* name centre = stage y 640, the same line as the side words */
 .aimg { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; padding: 10px 18px 18px; }
 .animal { display: block; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 8px rgba(90, 50, 0, .3)); pointer-events: none; transform: translateY(-40px); }   /* lifted to sit mid-way between the top ornament and the name */
-.nameblock { flex: none; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 28px; }
-.name { font-size: 46px; line-height: 1.15; }
+.nameblock { flex: none; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 12px; }
+.name { font-size: 60px; line-height: 1.15; }
 
 /* result glow */
 .machine.win { animation: machineglow 2.4s cubic-bezier(.45, 0, .55, 1) infinite; }

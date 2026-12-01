@@ -15,7 +15,11 @@ export type Geo = {
   BOXES: Record<1 | 2 | 3, { key: BoxKey; left: number; top: number; width: number; height: number }[]>;
   ORNAMENTS: { src: string; left: number; top: number; width: number; height: number }[];
   WINDOWS: Record<1 | 2 | 3, Record<BoxKey, number[]>>;
+  /** px from each reel's content centre (under its ornaments) to the middle of its paper face; the reel's boxes are moved by this so words and pictures sit on the face centre. */
+  FACE_DX: Record<1 | 2 | 3, number>;
   FACES: { left: number; top: number; width: number; height: number; pts: number[][]; clip: string }[];
+  /** Sideways stretch of the whole machine (drum, rings, ornaments). Words and pictures are drawn back at their own shape. */
+  stretch: number;
   /** Position of the machine on the 1920 x 1080 stage; null keeps the .machine CSS. */
   box: { left: number; top: number; width: number; height: number } | null;
 };
@@ -23,7 +27,7 @@ export type Geo = {
 export function makeGeo(o: {
   data: Shapes; drum: string; version: string; width?: number;
   raw: (faces: Shapes["faces"], cx: number[]) => Record<1 | 2 | 3, Box[]>;
-  faces?: boolean; box?: Geo["box"];
+  faces?: boolean; box?: Geo["box"]; stretch?: number;
 }): Geo {
   const { data } = o;
   const K = (o.width ?? 1440) / data.width;
@@ -49,7 +53,8 @@ export function makeGeo(o: {
       clip: `polygon(${outline.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`,
     };
   });
-  return { DRUM: `${o.drum}?v=${o.version}`, K, BOXES, ORNAMENTS, WINDOWS, FACES, box: o.box ?? null };
+  const FACE_DX = Object.fromEntries(([1, 2, 3] as const).map((r) => [r, ((faces[r - 1].x0 + faces[r - 1].x1) / 2 - cx[r - 1]) * K])) as Geo["FACE_DX"];
+  return { DRUM: `${o.drum}?v=${o.version}`, K, BOXES, ORNAMENTS, WINDOWS, FACE_DX, FACES, stretch: o.stretch ?? 1, box: o.box ?? null };
 }
 
 export const span = (c: number, half: number) => ({ x0: c - half, x1: c + half });

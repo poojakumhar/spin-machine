@@ -171,7 +171,7 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
         onDoubleClick={() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())}
       >
         <GeoContext.Provider value={geo}>
-        <div className={`machine${glow ? " win" : ""}`} style={geo.box ?? undefined}>
+        <div className={`machine${glow ? " win" : ""}`} style={{ ...geo.box, transform: geo.stretch !== 1 ? `scaleX(${geo.stretch})` : undefined, ["--sx" as string]: geo.stretch }}>
           {/* the whole first-version drum: rings, rolled parchment and ornaments, with smooth shading (scripts/build_drum2.py) */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="frame drum" src={DRUM} alt="" draggable={false} />
