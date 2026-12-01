@@ -37,7 +37,7 @@ body { color: #2a1a08; }
 @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 
 /* lettering: one plain style, one case (uppercase), one size for every word */
-.word, .name { font-family: var(--font-word), system-ui, sans-serif; font-weight: 600; color: var(--red); text-transform: uppercase; letter-spacing: 0; text-align: center; white-space: nowrap; width: max-content; }
+.word, .name { font-family: var(--font-word), system-ui, sans-serif; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: 0; text-align: center; white-space: nowrap; width: max-content; }
 /* the machine is stretched sideways (--sx); words, dividers and pictures are drawn back at their own shape */
 .word, .name, .divider, .scene, .aimg { transform: scaleX(calc(1 / var(--sx, 1))); }
 .divider.flip { transform: scaleX(calc(1 / var(--sx, 1))) scaleY(-1); }

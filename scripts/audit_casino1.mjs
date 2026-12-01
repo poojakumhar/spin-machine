@@ -15,11 +15,11 @@ for (let k = 0; k < 6; k++) {
   await p.keyboard.press("Space");
   await p.waitForFunction(() => document.querySelector(".pull span").textContent === "SPIN AGAIN", null, { timeout: 20000 });
   await p.waitForTimeout(1200);
-  const shown = await p.evaluate(() => [...document.querySelectorAll(".word,.name")].filter((e) => e.closest(".cyl").style.opacity !== "0" && e.closest(".cyl").style.visibility !== "hidden").map((e) => e.textContent.toUpperCase()));
+  const shown = await p.evaluate(() => [...document.querySelectorAll(".word,.name")].filter((e) => e.closest(".cyl").style.opacity !== "0" && e.closest(".cyl").style.visibility !== "hidden").map((e) => e.textContent.toUpperCase() + " " + getComputedStyle(e).fontSize + " " + getComputedStyle(e).fontWeight));
   const imgs = await p.evaluate(() => [...document.querySelectorAll("img.scene,img.animal")].filter((e) => e.closest(".cyl").style.opacity !== "0" && e.closest(".cyl").style.visibility !== "hidden").map((e) => e.complete && e.naturalWidth > 0));
-  const good = JSON.stringify(results[k]) === JSON.stringify(WANT[k]) && WANT[k].every((w) => shown.includes(w)) && imgs.length === 1 && imgs[0];
+  const good = JSON.stringify(results[k]) === JSON.stringify(WANT[k]) && WANT[k].every((w) => shown.some((s) => s.startsWith(w + " "))) && imgs.length === 1 && imgs[0];
   ok &&= good;
-  console.log(`spin ${k + 1}: ${results[k]?.join(" / ")}  ${good ? "OK" : `MISMATCH (shown ${shown.join(",")}, picture loaded ${imgs})`}`);
+  console.log(`spin ${k + 1}: ${shown.join(" | ")}  ${good ? "OK" : `MISMATCH (shown ${shown.join(",")}, picture loaded ${imgs})`}`);
   await p.screenshot({ path: `shots/casino1-local-${k + 1}.png` });
   await p.waitForTimeout(1800);
 }
