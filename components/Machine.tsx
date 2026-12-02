@@ -15,14 +15,12 @@ const STOP_MS = [6800, 7400, 8000];  // an 8-second spin; reels stop left to rig
 const RESULT_MS = 9000;      // result stays this long, then back to idle
 const LOCK_MS = 2500;        // presses ignored this long after the result lands
 const COOLDOWN_MS = 700;     // min gap between accepted presses
-const ATTRACT_AFTER = 20000; // no input -> attract mode
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
   const { DRUM, FACES, ORNAMENTS } = geo;
   const [scale, setScale] = useState(0);
   const [phase, setPhase] = useState<Phase>("loading");
-  const [attract, setAttract] = useState(false);
   const [sound, setSound] = useState(false);
   const [cursorHidden, setCursorHidden] = useState(false);
   const [initial, setInitial] = useState<(Cell | null)[]>([null, null, null]);
@@ -91,7 +89,6 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
     if (now - lastPress.current < COOLDOWN_MS) return;
     lastPress.current = now;
     clearTimeout(resetTimer.current);
-    setAttract(false);
     setP("spinning");
     let res: SpinRes;
     try {
@@ -150,17 +147,8 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
     };
   }, [press]);
 
-  // Attract mode: after 20s idle the button reads "PRESS TO BEGIN". The reels stay still: they only turn on a pull.
-  useEffect(() => {
-    const t = setInterval(() => {
-      const idle = phaseRef.current === "idle" && Date.now() - lastInput.current > ATTRACT_AFTER;
-      setAttract(idle);
-    }, 3600);
-    return () => clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced]);
-
-  const label = phase === "spinning" ? "SPINNING" : phase === "result" ? "SPIN AGAIN" : phase === "error" ? "TRY AGAIN" : attract ? "PRESS TO BEGIN" : "SPIN";
+  // the button reads only SPIN, or SPINNING while the reels turn (client's request); data-phase on it tells scripts what the machine is doing
+  const label = phase === "spinning" ? "SPINNING" : "SPIN";
   const glow = phase === "result";
 
   return (
@@ -191,8 +179,8 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
         </div>
         </GeoContext.Provider>
 
-        <button className={`pull${phase === "spinning" ? " busy" : ""}`} tabIndex={-1} onClick={() => void press()} onMouseUp={(e) => e.currentTarget.blur()}>
-          <span>{phase === "loading" ? "…" : label}</span>
+        <button className={`pull${phase === "spinning" ? " busy" : ""}`} data-phase={phase} tabIndex={-1} onClick={() => void press()} onMouseUp={(e) => e.currentTarget.blur()}>
+          <span>{label}</span>
         </button>
 
         <button className="sound" tabIndex={-1} aria-label="Toggle sound" onClick={(e) => { if (!soundRef.current) sfx.unlock(); setSound((s) => !s); e.currentTarget.blur(); }}>

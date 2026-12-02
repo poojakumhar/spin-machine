@@ -13,13 +13,15 @@ const WANT = [["TIRYANCH GATI","ANT","LOBH",1],["TIRYANCH GATI","SPIDER","PARIGR
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 const results = []; p.on("response", async (r) => { if (r.url().endsWith("/api/spin")) results.push((await r.json()).result.map((c) => c.label.toUpperCase())); });
-await p.goto(BASE); await p.waitForSelector(".pull span:not(:has-text('…'))"); await p.waitForTimeout(1000);
-let ok = true;
+await p.goto(BASE); await p.waitForSelector('.pull:not([data-phase="loading"])'); await p.waitForTimeout(1000);
+let ok = true; const labels = new Set();
+const seen = setInterval(async () => { try { labels.add(await p.locator(".pull span").textContent()); } catch {} }, 150);
 for (let k = 0; k < WANT.length; k++) {
   await p.keyboard.press("Space");
-  await p.waitForFunction(() => document.querySelector(".pull span").textContent === "SPIN AGAIN", null, { timeout: 20000 });
+  await p.waitForSelector('.pull[data-phase="result"]', { timeout: 20000 });
   await p.waitForTimeout(1200);
   const vis = (e) => e.closest(".cyl").style.opacity !== "0" && e.closest(".cyl").style.visibility !== "hidden";
+  labels.add(await p.locator(".pull span").textContent());
   const shown = await p.evaluate(`[...document.querySelectorAll(".word,.name")].filter(${vis}).map((e) => e.textContent.toUpperCase() + " " + getComputedStyle(e).fontSize)`);
   const imgs = await p.evaluate(`[...document.querySelectorAll("img.scene,img.animal")].filter(${vis}).map((e) => e.complete && e.naturalWidth > 0)`);
   const [l, m, r, pic] = WANT[k];
@@ -29,6 +31,7 @@ for (let k = 0; k < WANT.length; k++) {
   await p.screenshot({ path: `shots/final-local-${k + 1}.png` });
   await p.waitForTimeout(1800);
 }
+clearInterval(seen); console.log("button texts seen:", [...labels].join(", "));
 console.log("page errors:", errs.length ? errs : "none");
 await b.close();
 process.exit(ok && !errs.length ? 0 : 1);
