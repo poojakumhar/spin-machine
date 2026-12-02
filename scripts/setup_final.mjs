@@ -33,7 +33,7 @@ const SPINS = [
   ["TIRYANCH GATI", ["SCORPION", "scorpion"], "DWESH"],
   ["TIRYANCH GATI", ["PIG", "pig"], PIG],
   ["TIRYANCH GATI", ["TORTOISE", "tortoise"], "BHAY"],
-  ["MANUSHYA GATI", ["MANUSHYA", "manushya"], "PARIGRAH"],
+  ["MANUSHYA GATI", ["MANUSHYA", "manushya-cartoon"], "PARIGRAH"],
 ];
 
 let cookie = "";
