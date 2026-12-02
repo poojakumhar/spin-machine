@@ -11,7 +11,7 @@ const PIG = process.argv[3]?.trim() || "ASAKTI";
 const USER = process.env.ADMIN_USERNAME, PASS = process.env.ADMIN_PASSWORD;
 if (!USER || !PASS) throw new Error("ADMIN_USERNAME / ADMIN_PASSWORD are not set");
 
-// [gati, animal, feeling]. Every gati ends in GATI. An animal with a picture is [label, cutout file]. Order = the client's list.
+// [gati, animal, feeling]. Every gati ends in GATI (DEVGATI is one word). An animal with a picture is [label, cutout file]. Order = the client's list.
 const SPINS = [
   ["TIRYANCH GATI", ["ANT", "ant"], "LOBH"],
   ["TIRYANCH GATI", ["SPIDER", "spider"], "PARIGRAH"],
@@ -26,7 +26,7 @@ const SPINS = [
   ["TIRYANCH GATI", ["SNAKE", "snake"], "DWESH"],
   ["TIRYANCH GATI", ["HONEYBEE", "honeybee"], "ASAKTI"],
   ["TIRYANCH GATI", ["FISH", "fish"], "BHAY"],
-  ["DEV GATI", ["DEV", "dev-nohalo"], "PARIGRAH"],
+  ["DEVGATI", ["DEV", "dev-nohalo"], "PARIGRAH"],
   ["TIRYANCH GATI", ["LION", "lion"], "PRIDE"],
   ["TIRYANCH GATI", ["DEER", "deer"], "RAAG"],
   ["TIRYANCH GATI", ["BUTTERFLY", "butterfly"], "CHANCHALTA"],
