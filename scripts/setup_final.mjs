@@ -11,29 +11,29 @@ const PIG = process.argv[3]?.trim() || "ASAKTI";
 const USER = process.env.ADMIN_USERNAME, PASS = process.env.ADMIN_PASSWORD;
 if (!USER || !PASS) throw new Error("ADMIN_USERNAME / ADMIN_PASSWORD are not set");
 
-// [gati, animal, feeling]. An animal with a picture is [label, cutout file]. Order = the client's list.
+// [gati, animal, feeling]. Every gati ends in GATI. An animal with a picture is [label, cutout file]. Order = the client's list.
 const SPINS = [
-  ["TIRYANCH", "ANT", "LOBH"],
-  ["TIRYANCH", "SPIDER", "PARIGRAH"],
-  ["TIRYANCH", "BIRD", "RAAG"],
-  ["TIRYANCH", "CAT", "MAYA"],
-  ["TIRYANCH", ["MOUSE", "mouse"], "LOBH"],
-  ["TIRYANCH", "BULLOCK", "PARADHINTA"],
-  ["TIRYANCH", ["DOG", "dog"], "BHAY"],
-  ["NARAK", "NARKI", "BHAY"],
-  ["TIRYANCH", ["MONKEY", "monkey"], "CHANCHALTA"],
-  ["TIRYANCH", ["ELEPHANT", "elephant"], "PRIDE"],
-  ["TIRYANCH", ["SNAKE", "snake"], "DWESH"],
-  ["TIRYANCH", ["HONEYBEE", "honeybee"], "ASAKTI"],
-  ["TIRYANCH", ["FISH", "fish"], "BHAY"],
-  ["DEVGATI", ["DEV", "dev"], "PARIGRAH"],
-  ["TIRYANCH", "LION", "PRIDE"],
-  ["TIRYANCH", ["DEER", "deer"], "RAAG"],
-  ["TIRYANCH", ["BUTTERFLY", "butterfly"], "CHANCHALTA"],
-  ["TIRYANCH", ["SCORPION", "scorpion"], "DWESH"],
-  ["TIRYANCH", ["PIG", "pig"], PIG],
-  ["TIRYANCH", "TORTOISE", "BHAY"],
-  ["MANUSHYA GATI", "MANUSHYA", "PARIGRAH"],
+  ["TIRYANCH GATI", ["ANT", "ant"], "LOBH"],
+  ["TIRYANCH GATI", ["SPIDER", "spider"], "PARIGRAH"],
+  ["TIRYANCH GATI", ["BIRD", "bird"], "RAAG"],
+  ["TIRYANCH GATI", ["CAT", "cat"], "MAYA"],
+  ["TIRYANCH GATI", ["MOUSE", "mouse"], "LOBH"],
+  ["TIRYANCH GATI", ["BULLOCK", "bullock"], "PARADHINTA"],
+  ["TIRYANCH GATI", ["DOG", "dog"], "BHAY"],
+  ["NARAK GATI", ["NARKI", "narki"], "BHAY"],
+  ["TIRYANCH GATI", ["MONKEY", "monkey"], "CHANCHALTA"],
+  ["TIRYANCH GATI", ["ELEPHANT", "elephant-plaque"], "PRIDE"],
+  ["TIRYANCH GATI", ["SNAKE", "snake"], "DWESH"],
+  ["TIRYANCH GATI", ["HONEYBEE", "honeybee"], "ASAKTI"],
+  ["TIRYANCH GATI", ["FISH", "fish"], "BHAY"],
+  ["DEV GATI", ["DEV", "dev-nohalo"], "PARIGRAH"],
+  ["TIRYANCH GATI", ["LION", "lion"], "PRIDE"],
+  ["TIRYANCH GATI", ["DEER", "deer"], "RAAG"],
+  ["TIRYANCH GATI", ["BUTTERFLY", "butterfly"], "CHANCHALTA"],
+  ["TIRYANCH GATI", ["SCORPION", "scorpion"], "DWESH"],
+  ["TIRYANCH GATI", ["PIG", "pig"], PIG],
+  ["TIRYANCH GATI", ["TORTOISE", "tortoise"], "BHAY"],
+  ["MANUSHYA GATI", ["MANUSHYA", "manushya"], "PARIGRAH"],
 ];
 
 let cookie = "";

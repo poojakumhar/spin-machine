@@ -10,11 +10,14 @@ export type ReelHandle = { spin: (decoys: Cell[], target: Cell, ms: number) => P
 
 const FONT = 60;   // reel word size (px)
 
-/** One-line label: FONT px, shrunk only when a long label would not fit (never wraps, never touches the rings). */
+let measureCtx: CanvasRenderingContext2D | null = null;
+
+/** Label at FONT px. A label too wide for the reel goes onto more lines (at the same size) where it has spaces;
+ *  only a single word that still does not fit is shrunk. It never touches the rings. */
 function Label({ text, className }: { text: string; className: string }) {
   const { stretch } = useGeo();
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(FONT);
+  const [fit, setFit] = useState<{ size: number; wrapAt: number | null }>({ size: FONT, wrapAt: null });
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => { document.fonts?.ready.then(() => setFontsReady(true)); }, []);
   useLayoutEffect(() => {
@@ -23,11 +26,21 @@ function Label({ text, className }: { text: string; className: string }) {
     const ps = getComputedStyle(el.parentElement);
     // the machine is stretched sideways and the words drawn back at their own width, so they have `stretch` times more room
     const room = (el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)) * stretch;
-    const cur = parseFloat(getComputedStyle(el).fontSize);
-    const natural = (el.scrollWidth / cur) * FONT;          // width the label would have at FONT px
-    setSize(natural > room ? Math.max(24, Math.floor((FONT * room) / natural)) : FONT);
+    const cs = getComputedStyle(el);
+    measureCtx ??= document.createElement("canvas").getContext("2d");
+    if (!measureCtx) return;
+    measureCtx.font = `${cs.fontWeight} ${FONT}px ${cs.fontFamily}`;
+    const w = (s: string) => measureCtx!.measureText(s.toUpperCase()).width;   // width at FONT px
+    const words = text.trim().split(/\s+/);
+    if (w(text.trim()) <= room) setFit({ size: FONT, wrapAt: null });
+    else {
+      const widest = Math.max(...words.map(w));
+      const size = widest > room ? Math.max(24, Math.floor((FONT * room) / widest)) : FONT;
+      setFit({ size, wrapAt: words.length > 1 ? room : null });
+    }
   }, [text, fontsReady, stretch]);
-  return <div ref={ref} className={className} style={{ fontSize: size }}>{text}</div>;
+  const style = fit.wrapAt ? { fontSize: fit.size, whiteSpace: "normal" as const, maxWidth: fit.wrapAt } : { fontSize: fit.size };
+  return <div ref={ref} className={className} style={style}>{text}</div>;
 }
 
 /** `mid`: px from the box's centre to the reel's vertical centre. An item with no image puts its text there. */
