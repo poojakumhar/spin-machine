@@ -43,10 +43,6 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
   // a reset shows the splash and empties the reels; they stay empty until the first spin, then always show a name
   const showSplash = (v: boolean) => { splashRef.current = v; setSplash(v); if (v) reels.forEach((r) => r.current?.clear()); };
   const seenEpoch = () => { try { return localStorage.getItem("seenResetEpoch"); } catch { return null; } };
-  const continueFromSplash = useCallback(() => {
-    try { if (epochRef.current) localStorage.setItem("seenResetEpoch", epochRef.current); } catch {}
-    showSplash(false);
-  }, []);
   const setP = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   useEffect(() => { soundRef.current = sound; if (sound) sfx.preload(); else sfx.end(); }, [sound]);
 
@@ -134,6 +130,13 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
     if (soundRef.current) sfx.end();   // spin sound stops when the result shows (no result sound)
     resetTimer.current = setTimeout(() => { setP("idle"); lastInput.current = Date.now(); }, RESULT_MS);
   }, [reduced]);
+
+  // The splash button: remember this reset, drop the splash and start the first spin straight away (no second press needed)
+  const continueFromSplash = useCallback(() => {
+    try { if (epochRef.current) localStorage.setItem("seenResetEpoch", epochRef.current); } catch {}
+    showSplash(false);
+    void press();
+  }, [press]);
 
   // Input: Space/Enter (also arcade/USB buttons), F = fullscreen, pointer activity.
   useEffect(() => {
@@ -241,7 +244,7 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="splash-img" src="/musafari.jpg" alt="Musafari" draggable={false} />
           <div className="splash-fit" style={{ transform: `translate(-50%,-50%) scale(${scale || 1})` }}>
-            <button className="pull continue" tabIndex={-1} onClick={continueFromSplash}><span>CONTINUE</span></button>
+            <button className="pull continue" tabIndex={-1} onClick={continueFromSplash}><span>SPIN</span></button>
           </div>
         </div>
       )}
