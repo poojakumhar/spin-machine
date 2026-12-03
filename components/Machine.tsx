@@ -82,6 +82,7 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
         await document.fonts?.ready;
         setPools(byReel);
         let blank = false;
+        if (demo.current && new URLSearchParams(window.location.search).has("splash")) { blank = true; showSplash(true); }   // preview without a database: /?demo&splash
         if (!demo.current) {
           try {
             const e = ((await (await fetch("/api/state", { cache: "no-store" })).json()) as { epoch: string | null }).epoch;
@@ -235,12 +236,11 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
 
       </div>
       {splash && (
-        // covers the whole window (not just the letterboxed stage): the picture blurred and enlarged behind, the sharp picture and button on a 1920x1080 box scaled like the stage
+        // full-window 1920x1080 picture (fills the window, a little crop if the window is not 16:9); the button sits on a 1920x1080 box scaled like the stage
         <div className="splash">
-          <div className="splash-bg" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="splash-img" src="/musafari.jpg" alt="Musafari" draggable={false} />
           <div className="splash-fit" style={{ transform: `translate(-50%,-50%) scale(${scale || 1})` }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/musafari.jpeg" alt="Musafari" draggable={false} />
             <button className="pull continue" tabIndex={-1} onClick={continueFromSplash}><span>CONTINUE</span></button>
           </div>
         </div>
