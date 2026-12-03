@@ -182,7 +182,7 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
       if (phaseRef.current === "spinning" || phaseRef.current === "loading" || splashRef.current) return;
       try {
         const e = ((await (await fetch("/api/state", { cache: "no-store" })).json()) as { epoch: string | null }).epoch;
-        if (e && e !== epochRef.current && phaseRef.current !== "spinning") { epochRef.current = e; if (e !== seenEpoch()) showSplash(true); }
+        if (e && e !== epochRef.current && (phaseRef.current as Phase) !== "spinning") { epochRef.current = e; if (e !== seenEpoch()) showSplash(true); }
       } catch {}
     }, 5000);
     return () => clearInterval(id);
