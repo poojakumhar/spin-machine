@@ -60,7 +60,7 @@ body { color: #2a1a08; }
 
 /* button: same gold gradient as the machine's rings (sampled from frame.png) */
 .pull {
-  position: absolute; left: 50%; top: 914px; width: 560px; height: 84px; margin-left: -280px; border-radius: 42px !important;
+  position: absolute; left: 50%; top: 914px; width: 800px; height: 84px; margin-left: -400px; border-radius: 42px !important;
   background: linear-gradient(180deg, #fff3b4 0%, #ffd23a 24%, #f8b81f 52%, #f0a014 78%, #f8c030 100%) !important;
   box-shadow: 0 0 0 4px #8a4a06, 0 0 0 8px #ffd96a, 0 0 0 11px #a95002, 0 14px 0 11px #7a3d03, 0 26px 30px rgba(60, 25, 0, .4), inset 0 4px 6px rgba(255, 255, 255, .6), inset 0 -8px 14px rgba(150, 80, 0, .22);
   transition: transform .12s, filter .2s;
