@@ -118,8 +118,15 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
 
   // Input: Space/Enter (also arcade/USB buttons), F = fullscreen, pointer activity.
   useEffect(() => {
+    let escTimes: number[] = [];
     const down = (e: KeyboardEvent) => {
       lastInput.current = Date.now();
+      // Esc pressed 3 times within 10 seconds resets the screen (reloads it back to idle)
+      if (e.code === "Escape" && !e.repeat) {
+        const t = Date.now();
+        escTimes = [...escTimes.filter((x) => t - x < 10000), t];
+        if (escTimes.length >= 3) { escTimes = []; window.location.reload(); return; }
+      }
       if (e.code === "Space" || e.code === "Enter" || e.code === "NumpadEnter") {
         e.preventDefault();
         if (!e.repeat) void press();
