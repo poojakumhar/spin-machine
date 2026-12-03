@@ -40,7 +40,8 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
   const soundRef = useRef(false);
   const demo = useRef(typeof window !== "undefined" && new URLSearchParams(window.location.search).has("demo"));
 
-  const showSplash = (v: boolean) => { splashRef.current = v; setSplash(v); };
+  // a reset shows the splash and empties the reels; they stay empty until the first spin, then always show a name
+  const showSplash = (v: boolean) => { splashRef.current = v; setSplash(v); if (v) reels.forEach((r) => r.current?.clear()); };
   const seenEpoch = () => { try { return localStorage.getItem("seenResetEpoch"); } catch { return null; } };
   const continueFromSplash = useCallback(() => {
     try { if (epochRef.current) localStorage.setItem("seenResetEpoch", epochRef.current); } catch {}
@@ -80,14 +81,15 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
         );
         await document.fonts?.ready;
         setPools(byReel);
-        setInitial(byReel.map((l) => l[0]));
+        let blank = false;
         if (!demo.current) {
           try {
             const e = ((await (await fetch("/api/state", { cache: "no-store" })).json()) as { epoch: string | null }).epoch;
             epochRef.current = e;
-            if (e && e !== seenEpoch()) showSplash(true);
+            if (e && e !== seenEpoch()) { blank = true; showSplash(true); }
           } catch {}
         }
+        setInitial(blank ? [null, null, null] : byReel.map((l) => l[0]));
         setP("idle");
       } catch {
         setP("error");
@@ -224,14 +226,6 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
           <span>{label}</span>
         </button>
 
-        {splash && (
-          <div className="splash">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/musafari.jpeg" alt="Musafari" draggable={false} />
-            <button className="pull continue" tabIndex={-1} onClick={continueFromSplash}><span>CONTINUE</span></button>
-          </div>
-        )}
-
         <button className="sound" tabIndex={-1} aria-label="Toggle sound" onClick={(e) => { if (!soundRef.current) sfx.unlock(); setSound((s) => !s); e.currentTarget.blur(); }}>
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8a0f1c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M4 9v6h4l5 4V5L8 9H4z" fill="#8a0f1c" />
@@ -240,6 +234,17 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
         </button>
 
       </div>
+      {splash && (
+        // covers the whole window (not just the letterboxed stage): the picture blurred and enlarged behind, the sharp picture and button on a 1920x1080 box scaled like the stage
+        <div className="splash">
+          <div className="splash-bg" />
+          <div className="splash-fit" style={{ transform: `translate(-50%,-50%) scale(${scale || 1})` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/musafari.jpeg" alt="Musafari" draggable={false} />
+            <button className="pull continue" tabIndex={-1} onClick={continueFromSplash}><span>CONTINUE</span></button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

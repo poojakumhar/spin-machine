@@ -5,7 +5,7 @@ import { useGeo } from "./geoContext";
 import { Divider } from "./Divider";
 
 export type Cell = { id: number; label: string; image_url: string | null };
-export type ReelHandle = { spin: (decoys: Cell[], target: Cell, ms: number) => Promise<void>; show: (c: Cell) => void };
+export type ReelHandle = { spin: (decoys: Cell[], target: Cell, ms: number) => Promise<void>; show: (c: Cell) => void; clear: () => void };
 
 
 const FONT = 60;   // reel word size (px)
@@ -165,8 +165,18 @@ export const Reel = forwardRef<ReelHandle, { reel: 1 | 2 | 3; initial: Cell | nu
 
   useImperativeHandle(ref, () => ({
     show: settle,
+    // empty reel (first screen after a reset): nothing shows until the first spin
+    clear() {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+      spinToken.current++;
+      shown.current = null;
+      resting.current = true;
+      flushSync(() => setCells([]));
+    },
     async spin(decoys, target, ms) {
-      const from = shown.current;
+      // from an empty reel the first spin starts from the head of the reel's own list
+      const from = shown.current ?? (reduced ? null : poolRef.current[0] ?? null);
       if (reduced || !from) { settle(target); return; }
       cancelAnimationFrame(raf.current);
       spinToken.current++;

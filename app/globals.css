@@ -91,7 +91,13 @@ body { color: #2a1a08; }
 
 .frame.drum { z-index: 1; }
 
-/* Musafari splash shown after a reset: picture, then a gold CONTINUE button (reuses the .pull look) */
-.splash { position: absolute; inset: 0; z-index: 50; background: #2b130c; }
-.splash img { position: absolute; left: 0; top: 80px; width: 1920px; height: 767px; user-select: none; }
-.splash .pull.continue { width: 560px; margin-left: -280px; }
+/* Musafari splash shown after a reset: whole window, picture blurred behind a cream tint, then the sharp picture and a gold CONTINUE button (reuses the .pull look) */
+.splash { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #f3e6bd; }
+.splash-bg { position: absolute; inset: -60px; background: url(/musafari.jpeg) center / cover no-repeat; filter: blur(46px) saturate(1.1); }
+.splash-bg::after { content: ""; position: absolute; inset: 0; background: rgba(247, 236, 200, .42); }
+.splash-fit { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+.splash button { font: inherit; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.splash img { position: absolute; left: 0; top: 80px; width: 1920px; height: 767px; user-select: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%), linear-gradient(90deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%), linear-gradient(90deg, transparent 0, #000 70px, #000 calc(100% - 70px), transparent 100%); mask-composite: intersect; }
+.splash .pull.continue { width: 560px; margin-left: -280px; top: 914px; }
