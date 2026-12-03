@@ -26,6 +26,9 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
   const [initial, setInitial] = useState<(Cell | null)[]>([null, null, null]);
   const [pools, setPools] = useState<Cell[][]>([[], [], []]);
   const [reduced, setReduced] = useState(false);
+  const [splash, setSplash] = useState(false);   // Musafari picture + Continue, shown once after each reset (Esc x3 or the admin's reset)
+  const splashRef = useRef(false);
+  const epochRef = useRef<string | null>(null);  // latest reset id from the server
 
   const reels = [useRef<ReelHandle>(null), useRef<ReelHandle>(null), useRef<ReelHandle>(null)];
   const items = useRef<Cell[][]>([[], [], []]);
@@ -37,6 +40,12 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
   const soundRef = useRef(false);
   const demo = useRef(typeof window !== "undefined" && new URLSearchParams(window.location.search).has("demo"));
 
+  const showSplash = (v: boolean) => { splashRef.current = v; setSplash(v); };
+  const seenEpoch = () => { try { return localStorage.getItem("seenResetEpoch"); } catch { return null; } };
+  const continueFromSplash = useCallback(() => {
+    try { if (epochRef.current) localStorage.setItem("seenResetEpoch", epochRef.current); } catch {}
+    showSplash(false);
+  }, []);
   const setP = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   useEffect(() => { soundRef.current = sound; if (sound) sfx.preload(); else sfx.end(); }, [sound]);
 
@@ -72,6 +81,13 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
         await document.fonts?.ready;
         setPools(byReel);
         setInitial(byReel.map((l) => l[0]));
+        if (!demo.current) {
+          try {
+            const e = ((await (await fetch("/api/state", { cache: "no-store" })).json()) as { epoch: string | null }).epoch;
+            epochRef.current = e;
+            if (e && e !== seenEpoch()) showSplash(true);
+          } catch {}
+        }
         setP("idle");
       } catch {
         setP("error");
@@ -84,7 +100,7 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
     const now = Date.now();
     lastInput.current = now;
     const p = phaseRef.current;
-    if (p === "loading" || p === "spinning") return;
+    if (p === "loading" || p === "spinning" || splashRef.current) return;
     if (p === "result" && now - resultAt.current < LOCK_MS) return;
     if (now - lastPress.current < COOLDOWN_MS) return;
     lastPress.current = now;
@@ -119,17 +135,22 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
   // Input: Space/Enter (also arcade/USB buttons), F = fullscreen, pointer activity.
   useEffect(() => {
     let escTimes: number[] = [];
+    const resetNow = async () => {
+      // same as the admin's reset: restart the script at spin 1, then reload so the splash shows
+      try { await fetch("/api/reset", { method: "POST" }); } catch {}
+      window.location.reload();
+    };
     const down = (e: KeyboardEvent) => {
       lastInput.current = Date.now();
       // Esc pressed 3 times within 10 seconds resets the screen (reloads it back to idle)
       if (e.code === "Escape" && !e.repeat) {
         const t = Date.now();
         escTimes = [...escTimes.filter((x) => t - x < 10000), t];
-        if (escTimes.length >= 3) { escTimes = []; window.location.reload(); return; }
+        if (escTimes.length >= 3) { escTimes = []; void resetNow(); return; }
       }
       if (e.code === "Space" || e.code === "Enter" || e.code === "NumpadEnter") {
         e.preventDefault();
-        if (!e.repeat) void press();
+        if (!e.repeat) { if (splashRef.current) continueFromSplash(); else void press(); }
       } else if (e.code === "KeyF") {
         if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.();
       }
@@ -152,7 +173,20 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
       window.removeEventListener("pointermove", move); window.removeEventListener("pointerdown", move);
       clearTimeout(hide);
     };
-  }, [press]);
+  }, [press, continueFromSplash]);
+
+  // A reset from the admin while the screen is open: show the splash again (never in the middle of a spin).
+  useEffect(() => {
+    if (demo.current) return;
+    const id = setInterval(async () => {
+      if (phaseRef.current === "spinning" || phaseRef.current === "loading" || splashRef.current) return;
+      try {
+        const e = ((await (await fetch("/api/state", { cache: "no-store" })).json()) as { epoch: string | null }).epoch;
+        if (e && e !== epochRef.current && phaseRef.current !== "spinning") { epochRef.current = e; if (e !== seenEpoch()) showSplash(true); }
+      } catch {}
+    }, 5000);
+    return () => clearInterval(id);
+  }, []);
 
   // the button reads only SPIN, or SPINNING while the reels turn (client's request); data-phase on it tells scripts what the machine is doing
   const label = phase === "spinning" ? "SPINNING" : "SPIN";
@@ -189,6 +223,14 @@ export default function Machine({ geo = GEO1 }: { geo?: Geo } = {}) {
         <button className={`pull${phase === "spinning" ? " busy" : ""}`} data-phase={phase} tabIndex={-1} onClick={() => void press()} onMouseUp={(e) => e.currentTarget.blur()}>
           <span>{label}</span>
         </button>
+
+        {splash && (
+          <div className="splash">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/musafari.jpeg" alt="Musafari" draggable={false} />
+            <button className="pull continue" tabIndex={-1} onClick={continueFromSplash}><span>CONTINUE</span></button>
+          </div>
+        )}
 
         <button className="sound" tabIndex={-1} aria-label="Toggle sound" onClick={(e) => { if (!soundRef.current) sfx.unlock(); setSound((s) => !s); e.currentTarget.blur(); }}>
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8a0f1c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

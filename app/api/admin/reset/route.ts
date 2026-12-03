@@ -10,7 +10,10 @@ export const POST = (req: Request) =>
     if (action === "position") {
       // The script starts again at spin 1; history and the script itself are kept.
       const [{ c }] = await sql`SELECT count(*)::int AS c FROM spins`;
-      await sql`INSERT INTO settings (key, value) VALUES ('spin_offset', ${String(c)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
+      await sql.transaction([
+        sql`INSERT INTO settings (key, value) VALUES ('spin_offset', ${String(c)}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+        sql`INSERT INTO settings (key, value) VALUES ('reset_epoch', ${String(Date.now())}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+      ]);
       return Response.json({ ok: true });
     }
     if (action === "history") {
@@ -18,6 +21,7 @@ export const POST = (req: Request) =>
       await sql.transaction([
         sql`DELETE FROM spins`,
         sql`INSERT INTO settings (key, value) VALUES ('spin_offset', '0') ON CONFLICT (key) DO UPDATE SET value = '0'`,
+        sql`INSERT INTO settings (key, value) VALUES ('reset_epoch', ${String(Date.now())}) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
       ]);
       return Response.json({ ok: true });
     }

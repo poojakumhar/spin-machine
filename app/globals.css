@@ -90,3 +90,8 @@ body { color: #2a1a08; }
 .ornament { position: absolute; z-index: 6; pointer-events: none; user-select: none; }
 
 .frame.drum { z-index: 1; }
+
+/* Musafari splash shown after a reset: picture, then a gold CONTINUE button (reuses the .pull look) */
+.splash { position: absolute; inset: 0; z-index: 50; background: #2b130c; }
+.splash img { position: absolute; left: 0; top: 80px; width: 1920px; height: 767px; user-select: none; }
+.splash .pull.continue { width: 560px; margin-left: -280px; }
